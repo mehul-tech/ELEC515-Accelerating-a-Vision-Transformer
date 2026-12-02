@@ -1,0 +1,21 @@
+case=b4x2 samples=10000 weights=checkpoint/p4_r6_b4x2_w64_0_0_128.pt
+float accuracy : 99.0200%
+Q4.12 accuracy : 98.9900%   (agrees with float on 99.9500%)
+INT8  accuracy : 99.0500%   (agrees with float on 99.8400%)
+exported data: weights of checkpoint/p4_r6_b4x2_w64_0_0_128.pt, INT8 scales quant/scales_r6_b4x2_w64_0_0_128.npz
+
+======== ViT ACCELERATOR CHECK ========
+build      = LINEAR_INT8 (4 linear unit(s) per linear layer)
+case       = b4x2   images = 1000
+head mask  = 0000 0000 0000 1001 0000 0000   (blocks 1 .. 6, heads 0 .. 3 as in the mask file)
+
+======== SUMMARY ========
+received_images             = 1000 / 1000
+golden_mismatch_count       = 0
+golden_logits_max_abs_diff  = 0
+duplicate_results           = 0
+label_accuracy              = 991 / 1000
+latency_single_image        = 35 cycles
+latency_all_images          = min 35  avg 79.9  max 80 cycles
+cycles_between_results      = 20.0
+RESULT: PASS (RTL matches the Python fixed-point model bit-exactly)

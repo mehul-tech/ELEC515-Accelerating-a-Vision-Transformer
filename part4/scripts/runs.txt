@@ -1,0 +1,55 @@
+# Part 4 fine-tuning runs, in the order they were run. One run per line: "mask tag [arguments]".
+# scripts/train.sh <tag> runs
+#   python finetune_part4.py --mask <mask> --out_checkpoint p4_<tag>.pt [arguments]
+# A run with --checkpoint p4_<x>.pt starts from the checkpoint of run <x>, so run <x> first.
+# Block indices in --mlp_blocks and --mlp_drop count from 0 (0 is block 1).
+
+# round 1
+least2_per_block b12 --epochs 20
+top1 top1 --epochs 20
+odd3 odd3 --epochs 20
+even3 even3 --epochs 20
+first3 first3 --epochs 20
+last3 last3 --epochs 20
+
+# round 2
+last3 last3_e40 --epochs 40 --checkpoint p4_last3.pt
+even3 even3_e40 --epochs 40 --checkpoint p4_even3.pt
+top1 top1_m64 --epochs 40 --checkpoint p4_top1.pt --mlp_keep 64
+even3 even3_m64 --epochs 40 --checkpoint p4_even3.pt --mlp_keep 64
+last3 last3_m64 --epochs 40 --checkpoint p4_last3.pt --mlp_keep 64
+even2 even2_e40 --epochs 40 --checkpoint p4_even3.pt
+b4h3 b4h3_e40 --epochs 40 --checkpoint p4_last3.pt
+b5x4 b5x4_e40 --epochs 40
+b4x2 b4x2_e40 --epochs 40
+
+# round 3
+b4h3 b4h3_m64 --epochs 60 --checkpoint p4_b4h3_e40.pt --mlp_keep 64
+b4x2 b4x2_m64 --epochs 60 --checkpoint p4_b4x2_e40.pt --mlp_keep 64
+b4h3 b4h3_e100 --epochs 60 --checkpoint p4_b4h3_e40.pt
+b3h3 b3h3_e60 --epochs 60 --checkpoint p4_first3.pt
+b3h3 b3h3_m64 --epochs 60 --checkpoint p4_first3.pt --mlp_keep 64
+b4h3 b4h3_m64_d45 --epochs 60 --checkpoint p4_b4h3_e40.pt --mlp_keep 64 --mlp_blocks 0,1,2,3 --mlp_drop 4,5
+b4h3 b4h3_m64_d0 --epochs 60 --checkpoint p4_b4h3_e40.pt --mlp_keep 64 --mlp_blocks 1,2,3,4,5 --mlp_drop 0
+b4x2 b4x2_m64_d45 --epochs 60 --checkpoint p4_b4x2_e40.pt --mlp_keep 64 --mlp_blocks 0,1,2,3 --mlp_drop 4,5
+b5x4 b5x4_m64 --epochs 60 --checkpoint p4_b5x4_e40.pt --mlp_keep 64
+
+# round 4
+b4h3 b4h3_m64_d45_r4 --epochs 60 --checkpoint p4_b4h3_m64_d45.pt --mlp_keep 64 --mlp_blocks 0,1,2,3 --mlp_drop 4,5
+b4h3 b4h3_m64_d345 --epochs 60 --checkpoint p4_b4h3_m64_d45.pt --mlp_keep 64 --mlp_blocks 0,1,2 --mlp_drop 3,4,5
+b4x2 b4x2_m64_d345 --epochs 60 --checkpoint p4_b4x2_m64_d45.pt --mlp_keep 64 --mlp_blocks 0,1,2 --mlp_drop 3,4,5
+b4x2 b4x2_m64_d245 --epochs 60 --checkpoint p4_b4x2_m64_d45.pt --mlp_keep 64 --mlp_blocks 0,1,3 --mlp_drop 2,4,5
+b4x2 b4x2_m64_d45_r4 --epochs 60 --checkpoint p4_b4x2_m64_d45.pt --mlp_keep 64 --mlp_blocks 0,1,2,3 --mlp_drop 4,5
+b4h3 b4h3_m64_d245 --epochs 60 --checkpoint p4_b4h3_m64_d45.pt --mlp_keep 64 --mlp_blocks 0,1,3 --mlp_drop 2,4,5
+
+# round 5
+b4h3 r5_b4h3_w64_64_0_128 --epochs 80 --checkpoint p4_b4h3_e100.pt --mlp_keep 64 --mlp_blocks 0,1 --mlp_drop 2,4,5
+b4h3 r5_b4h3_w64_0_0_128 --epochs 80 --checkpoint p4_b4h3_e100.pt --mlp_keep 64 --mlp_blocks 0 --mlp_drop 1,2,4,5
+b4h3 r5_b4h3_w0_64_0_128 --epochs 80 --checkpoint p4_b4h3_e100.pt --mlp_keep 64 --mlp_blocks 1 --mlp_drop 0,2,4,5
+b4x2 r5_b4x2_w64_64_0_128 --epochs 80 --checkpoint p4_b4x2_e40.pt --mlp_keep 64 --mlp_blocks 0,1 --mlp_drop 2,4,5
+b4x2 r5_b4x2_w64_0_0_128 --epochs 80 --checkpoint p4_b4x2_e40.pt --mlp_keep 64 --mlp_blocks 0 --mlp_drop 1,2,4,5
+b4h3 r5_b4h3_w128_0_0_128 --epochs 80 --checkpoint p4_b4h3_e100.pt --mlp_drop 1,2,4,5
+b4h3 r5_b4h3_w0_0_0_128 --epochs 80 --checkpoint p4_b4h3_e100.pt --mlp_drop 0,1,2,4,5
+
+# round 6
+b4x2 r6_b4x2_w64_0_0_128 --epochs 80 --checkpoint p4_r5_b4x2_w64_0_0_128.pt --mlp_keep 64 --mlp_blocks 0 --mlp_drop 1,2,4,5
